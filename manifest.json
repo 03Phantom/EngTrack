@@ -1,0 +1,19 @@
+{
+  "name": "EngiTrack — Engineering Study Tracker",
+  "short_name": "EngiTrack",
+  "description": "Mobile-first study, timetable, attendance, progress, assignment & PDF hub for engineering teams.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090d16",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M148 358V154h86c44 0 72 24 72 62 0 28-15 48-40 56l50 86h-52l-42-65h-25v65h-49zm49-105h32c19 0 29-9 29-24s-10-24-29-24h-32v48zm154 105V154h46v204h-46z' fill='%23fff'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
