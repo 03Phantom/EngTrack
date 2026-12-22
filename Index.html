@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EngiTrack" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#090d16" media="(prefers-color-scheme: dark)" />
+  <title>EngiTrack — Engineering Study Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 44V20h10.5c5.5 0 9 3 9 7.8 0 3.4-1.8 5.9-4.9 7l6.2 9.2h-6.4l-5.3-8.1H24V44h-6zm6-13.2h4c2.3 0 3.6-1.1 3.6-3s-1.3-3-3.6-3h-4v6zm19.5 13.2V20H49v24h-5.5z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Cpath d='M52 126V54h30c15.5 0 25 8.5 25 22 0 9.6-5.2 16.6-13.8 19.6L111 126H93l-15-22.8H69V126H52zm17-37h11.2c6.5 0 10.2-3.1 10.2-8.4s-3.7-8.4-10.2-8.4H69V89zm54 37V54h16v72h-16z' fill='%23fff'/%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("engitrack_theme") || "system";
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var resolved = saved === "system" ? (prefersDark ? "dark" : "light") : saved;
+        document.documentElement.setAttribute("data-theme", resolved);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f5f7fc;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --surface-3: #f1f5f9;
+      --text: #0f172a;
+      --text-soft: #475569;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --violet: #7c3aed;
+      --primary-soft: rgba(79, 70, 229, 0.11);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --nav-height: 64px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1a1f36;
+      --surface-3: #1f2937;
+      --text: #f1f5f9;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --violet: #8b5cf6;
+      --primary-soft: rgba(99, 102, 241, 0.16);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.15);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Layout */
+    .app-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--surface) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + var(--safe-top)) 16px 10px;
+    }
+
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 44px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.55);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .main-content {
+      flex: 1;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px 16px calc(var(--nav-height) + var(--safe-bottom) + 24px);
+    }
+
+    .main-content.no-nav {
+      padding-bottom: calc(28px + var(--safe-bottom));
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      animation: fadeSlideUp 0.22s ease-out both;
+    }
+
+    .card + .card, .stack > * + * {
+      margin-top: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--violet) 100%);
+      color: #fff;
+      border: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      top: -60px;
+      right: -40px;
+      pointer-events: none;
+    }
+
+    .hero-card .muted-on-hero {
+      color: rgba(255, 255, 255, 0.84);
+      font-size: 13px;
+    }
+
+    /* Typography helpers */
+    .h1 { font-size: 22px; font-weight: 750; letter-spacing: -0.025em; margin: 0; }
+    .h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; margin: 0; }
+    .h3 { font-size: 15px; font-weight: 650; margin: 0; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    .row { display: flex; align-items: center; gap: 10px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .wrap { flex-wrap: wrap; }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .pill.success { background: var(--success-soft); color: var(--success); }
+    .pill.warning { background: var(--warning-soft); color: var(--warning); }
+    .pill.danger { background: var(--danger-soft); color: var(--danger); }
+    .pill.neutral { background: var(--surface-3); color: var(--text-soft); }
+    .pill.hero { background: rgba(255, 255, 255, 0.18); color: #fff; }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    /* Buttons & Inputs (44px+ tap targets) */
+    .btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      box-shadow: 0 6px 18px -6px rgba(79, 70, 229, 0.55);
+    }
+
+    .btn-secondary {
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-icon {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 12px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--text-soft); }
+
+    .input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .code-input {
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      font-weight: 700;
+      font-size: 20px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .code-banner {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px dashed rgba(255, 255, 255, 0.38);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .code-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: #fff;
+    }
+
+    /* Segmented toggle */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .segmented.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .seg-btn {
+      min-height: 40px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Member / List Rows */
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .list-item:first-child { padding-top: 4px; }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .item-meta { min-width: 0; flex: 1; }
+    .item-title {
+      font-weight: 650;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Bottom Navigation (6 tabs, 44px+ tap targets) */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 4px 4px calc(4px + var(--safe-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 2px;
+    }
+
+    .nav-btn {
+      min-height: 52px;
+      min-width: 44px;
+      padding: 4px 2px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      transition: color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .nav-btn:active { transform: scale(0.95); }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .nav-label {
+      font-size: clamp(9.5px, 2.4vw, 11px);
+      font-weight: 600;
+      line-height: 1.1;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+
+    /* Skeleton loader */
+    .skeleton {
+      background: linear-gradient(90deg, var(--surface-3) 25%, var(--border) 50%, var(--surface-3) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s infinite;
+      border-radius: 10px;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(9, 13, 22, 0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px 16px calc(16px + var(--safe-bottom));
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+      animation: fadeSlideUp 0.18s ease-out;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      width: calc(100% - 32px);
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--text);
+      color: var(--bg);
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      animation: fadeSlideUp 0.18s ease-out;
+    }
+
+    .toast.error { background: var(--danger); color: #fff; }
+    .toast.success { background: var(--success); color: #fff; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 14px 0;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-3);
+    }
+    .alert-box.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: transparent;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+  <div id="modal-root"></div>
+  <div id="app" class="app-shell">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">EngiTrack</div>
+            <div class="brand-sub">Loading workspace...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <main class="main-content">
+      <div class="card stack">
+        <div class="skeleton" style="height:26px;width:55%;"></div>
+        <div class="skeleton" style="height:16px;width:85%;"></div>
+        <div class="skeleton" style="height:88px;width:100%;"></div>
+      </div>
+      <div class="card stack">
+        <div class="skeleton" style="height:20px;width:45%;"></div>
+        <div class="skeleton" style="height:56px;width:100%;"></div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      sendPasswordResetEmail,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      initializeFirestore,
+      getFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      collection,
+      query,
+      where,
+      onSnapshot,
+      arrayUnion,
+      arrayRemove,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    // =========================================================
+    // CONFIGURATION — REPLACE ONLY THESE PLACEHOLDERS
+    // =========================================================
+    const APP_CONFIG = {
+      firebaseConfig: {
+        apiKey: "YOUR_FIREBASE_API_KEY",
+        authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+        messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+        appId: "YOUR_FIREBASE_APP_ID"
+      },
+      adminEmail: "YOUR_ADMIN_EMAIL@gmail.com",
+      uploadScriptUrl: "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL"
+    };
+
+    // =========================================================
+    // CONSTANTS & ICONS
+    // =========================================================
+    const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Excludes O, 0, I, 1
+    const DEFAULT_SUBJECTS = [
+      { id: "PSC", code: "PSC", name: "Problem Solving with C", modulesCount: 5 },
+      { id: "BEE", code: "BEE", name: "Basic Electrical Engineering", modulesCount: 5 },
+      { id: "PHY", code: "PHY", name: "Engineering Physics", modulesCount: 5 },
+      { id: "MATH", code: "MATH", name: "Engineering Mathematics", modulesCount: 5 },
+      { id: "DTI", code: "DTI", name: "Design Thinking & Innovation", modulesCount: 5 }
+    ];
+
+    const NAV_ITEMS = [
+      { id: "home", label: "Home", icon: "home" },
+      { id: "timetable", label: "Timetable", icon: "calendar" },
+      { id: "assignments", label: "Assignments", icon: "checkSquare" },
+      { id: "team", label: "Team", icon: "users" },
+      { id: "pdfs", label: "PDFs", icon: "fileText" },
+      { id: "profile", label: "Profile", icon: "user" }
+    ];
+
+    const ICONS = {
+      cap: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg>`,
+      home: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>`,
+      calendar: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+      checkSquare: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8.5 12 2.5 2.5 4.8-5"/></svg>`,
+      users: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+      fileText: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>`,
+      user: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+      sun: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+      moon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+      copy: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+      share: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>`,
+      plus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>`,
+      logout: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+      trash: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`,
+      edit: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+      shield: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+      google: `<svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/><path fill="#4285F4" d="M21.1 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.5c-.3 1.4-1.1 2.5-2.2 3.2l3.4 2.6c2-1.8 3.4-4.6 3.4-8.1z"/><path fill="#FBBC05" d="M6 14.1a5.8 5.8 0 0 1 0-4.2L2.6 7.3a9.5 9.5 0 0 0 0 9.4L6 14.1z"/><path fill="#34A853" d="M12 21.5c2.6 0 4.8-.9 6.4-2.3L15 16.6c-.9.6-2 1-3 1-2.6 0-4.9-1.8-5.7-4.2L2.9 16c1.6 3.2 5 5.5 9.1 5.5z"/></svg>`,
+      wifiOff: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.5a10 10 0 0 1 5.2-2.7"/><path d="M16.5 10.6a10 10 0 0 1 2.5 1.9"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`
+    };
+
+    // =========================================================
+    // STATE
+    // =========================================================
+    const state = {
+      configReady: !APP_CONFIG.firebaseConfig.apiKey.startsWith("YOUR_"),
+      booting: true,
+      user: null,
+      profile: null,
+      activeTeamId: null,
+      team: null,
+      myTeams: [],
+      members: [],
+      activeTab: "home",
+      authMode: "signin",
+      authError: "",
+      authBusy: false,
+      showOnboardingModal: false,
+      themePref: localStorage.getItem("engitrack_theme") || "system",
+      online: navigator.onLine,
+      swStatus: "Checking..."
+    };
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let unsubTeam = null;
+    let unsubMembers = null;
+    let unsubMyTeams = null;
+
+    // =========================================================
+    // HELPERS
+    // =========================================================
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function initials(name, email) {
+      const src = (name || email || "?").trim();
+      const parts = src.split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return src.slice(0, 2).toUpperCase();
+    }
+
+    function generateTeamCode() {
+      const arr = new Uint8Array(6);
+      crypto.getRandomValues(arr);
+      let code = "";
+      for (let i = 0; i < 6; i++) {
+        code += CODE_ALPHABET[arr[i] % CODE_ALPHABET.length];
+      }
+      return code;
+    }
+
+    function sanitizeCode(val) {
+      return String(val || "")
+        .toUpperCase()
+        .replace(/[O0I1]/g, "")
+        .replace(/[^A-Z2-9]/g, "")
+        .slice(0, 6);
+    }
+
+    function getResolvedTheme(pref = state.themePref) {
+      if (pref === "dark" || pref === "light") return pref;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+
+    function applyTheme(pref, persistRemote = false) {
+      state.themePref = pref;
+      try { localStorage.setItem("engitrack_theme", pref); } catch (e) {}
+      document.documentElement.setAttribute("data-theme", getResolvedTheme(pref));
+      if (persistRemote && state.user && db) {
+        updateDoc(doc(db, "users", state.user.uid), { theme: pref, updatedAt: serverTimestamp() }).catch(() => {});
+      }
+      render();
+    }
+
+    function toast(message, type = "info") {
+      const wrap = document.getElementById("toast-wrap");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.2s ease";
+        setTimeout(() => el.remove(), 220);
+      }, 3200);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById("modal-root");
+      root.innerHTML = `<div class="modal-backdrop" data-action="close-modal-backdrop"><div class="modal-sheet" role="dialog" aria-modal="true">${html}</div></div>`;
+    }
+
+    function closeModal() {
+      document.getElementById("modal-root").innerHTML = "";
+    }
+
+    function showConfirm({ title, message, confirmLabel = "Confirm", danger = false, requireText = "" }) {
+      return new Promise((resolve) => {
+        const inputHtml = requireText
+          ? `<div class="field" style="margin-top:12px;">
+               <label>Type <span class="mono">${esc(requireText)}</span> to confirm</label>
+               <input id="confirm-match-input" class="input mono" autocomplete="off" placeholder="${esc(requireText)}" />
+             </div>`
+          : "";
+        openModal(`
+          <div class="stack">
+            <h3 class="h2">${esc(title)}</h3>
+            <p class="muted" style="margin:0;font-size:14px;">${esc(message)}</p>
+            ${inputHtml}
+            <div class="row" style="margin-top:8px;">
+              <button type="button" class="btn btn-secondary btn-block" id="modal-cancel-btn">Cancel</button>
+              <button type="button" class="btn ${danger ? "btn-danger-soft" : "btn-primary"} btn-block" id="modal-ok-btn" ${requireText ? "disabled" : ""}>${esc(confirmLabel)}</button>
+            </div>
+          </div>
+        `);
+        const okBtn = document.getElementById("modal-ok-btn");
+        const cancelBtn = document.getElementById("modal-cancel-btn");
+        const matchInput = document.getElementById("confirm-match-input");
+        if (matchInput) {
+          matchInput.addEventListener("input", () => {
+            okBtn.disabled = matchInput.value.trim().toUpperCase() !== requireText.toUpperCase();
+          });
+          matchInput.focus();
+        }
+        cancelBtn.onclick = () => { closeModal(); resolve(false); };
+        okBtn.onclick = () => { closeModal(); resolve(true); };
+      });
+    }
+
+    async function copyText(text, successMsg = "Copied to clipboard") {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        toast(successMsg, "success");
+      } catch (e) {
+        toast("Copy failed — long press the code to copy", "error");
+      }
+    }
+
+    async function shareTeamInvite(team) {
+      if (!team) return;
+      const shareUrl = window.location.href.split("#")[0];
+      const text = `Join "${team.name}" on EngiTrack!\nTeam Code: ${team.code}\nOpen: ${shareUrl}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `Join ${team.name} on EngiTrack`,
+            text: `Use invite code ${team.code} to join our engineering study team.`,
+            url: shareUrl
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      await copyText(text, "Invite message copied — paste in WhatsApp/Telegram!");
+    }
+
+    function friendlyAuthError(err) {
+      const code = err?.code || "";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+        return "Incorrect email or password.";
+      }
+      if (code === "auth/email-already-in-use") {
+        return "An account with this email already exists. Try Sign In instead.";
+      }
+      if (code === "auth/weak-password") {
+        return "Password must be at least 6 characters.";
+      }
+      if (code === "auth/invalid-email") {
+        return "Please enter a valid email address.";
+      }
+      if (code === "auth/popup-closed-by-user") {
+        return "Google sign-in popup was closed before completing.";
+      }
+      if (code === "auth/unauthorized-domain") {
+        return `Add "${window.location.hostname}" to Firebase Console > Authentication > Settings > Authorized domains.`;
+      }
+      if (code === "auth/network-request-failed") {
+        return "Network unavailable. Check your internet connection.";
+      }
+      return err?.message || "Authentication failed. Please try again.";
+    }
+
+    function greetingText() {
+      const h = new Date().getHours();
+      if (h < 12) return "Good morning";
+      if (h < 17) return "Good afternoon";
+      return "Good evening";
+    }
+
+    function isCurrentUserTeamAdmin() {
+      return Boolean(state.user && state.team && state.team.adminUid === state.user.uid);
+    }
+
+    function isAppOwnerEmail() {
+      return Boolean(
+        state.user?.email &&
+        APP_CONFIG.adminEmail &&
+        !APP_CONFIG.adminEmail.startsWith("YOUR_") &&
+        state.user.email.toLowerCase() === APP_CONFIG.adminEmail.toLowerCase()
+      );
+    }
+
+    // =========================================================
+    // FIREBASE INIT & DATA SUBSCRIPTIONS
+    // =========================================================
+    function cleanupTeamListeners() {
+      if (unsubTeam) { unsubTeam(); unsubTeam = null; }
+      if (unsubMembers) { unsubMembers(); unsubMembers = null; }
+    }
+
+    function cleanupAllListeners() {
+      cleanupTeamListeners();
+      if (unsubMyTeams) { unsubMyTeams(); unsubMyTeams = null; }
+    }
+
+    async function ensureUserDoc(user) {
+      const userRef = doc(db, "users", user.uid);
+      const snap = await getDoc(userRef);
+      const baseName = user.displayName || (user.email ? user.email.split("@")[0] : "Student");
+      if (!snap.exists()) {
+        const fresh = {
+          uid: user.uid,
+          email: user.email || "",
+          displayName: baseName,
+          photoURL: user.photoURL || null,
+          activeTeamId: null,
+          attendanceTarget: 75,
+          theme: state.themePref,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        };
+        await setDoc(userRef, fresh);
+        state.profile = fresh;
+      } else {
+        state.profile = snap.data();
+        if (state.profile.theme && state.profile.theme !== state.themePref) {
+          applyTheme(state.profile.theme, false);
+        }
+      }
+      return state.profile;
+    }
+
+    async function ensureSelfMemberDoc(team) {
+      if (!state.user || !team) return;
+      const myUid = state.user.uid;
+      const existsInList = state.members.some((m) => m.uid === myUid);
+      if (existsInList) return;
+      const memberRef = doc(db, "teams", team.code, "members", myUid);
+      const snap = await getDoc(memberRef);
+      if (!snap.exists()) {
+        await setDoc(memberRef, {
+          uid: myUid,
+          displayName: state.profile?.displayName || state.user.displayName || state.user.email?.split("@")[0] || "Student",
+          email: state.user.email || "",
+          photoURL: state.user.photoURL || null,
+          role: team.adminUid === myUid ? "admin" : "member",
+          joinedAt: serverTimestamp()
+        });
+      }
+    }
+
+    function subscribeToTeam(teamId) {
+      cleanupTeamListeners();
+      if (!teamId) {
+        state.team = null;
+        state.members = [];
+        state.activeTeamId = null;
+        render();
+        return;
+      }
+      state.activeTeamId = teamId;
+
+      unsubTeam = onSnapshot(
+        doc(db, "teams", teamId),
+        (snap) => {
+          if (!snap.exists()) {
+            cleanupTeamListeners();
+            state.team = null;
+            state.members = [];
+            state.activeTeamId = null;
+            if (state.user) {
+              updateDoc(doc(db, "users", state.user.uid), { activeTeamId: null }).catch(() => {});
+            }
+            toast("That team no longer exists.", "info");
+            render();
+            return;
+          }
+          const data = snap.data();
+          if (!Array.isArray(data.memberUids) || !state.user || !data.memberUids.includes(state.user.uid)) {
+            cleanupTeamListeners();
+            state.team = null;
+            state.members = [];
+            state.activeTeamId = null;
+            toast("You are no longer a member of that team.", "info");
+            render();
+            return;
+          }
+          state.team = { id: snap.id, ...data };
+          render();
+        },
+        (err) => {
+          if (err?.code === "permission-denied") {
+            cleanupTeamListeners();
+            state.team = null;
+            state.members = [];
+            state.activeTeamId = null;
+            if (state.user) {
+              updateDoc(doc(db, "users", state.user.uid), { activeTeamId: null }).catch(() => {});
+            }
+            toast("Access to that team ended.", "info");
+            render();
+          }
+        }
+      );
+
+      unsubMembers = onSnapshot(
+        collection(db, "teams", teamId, "members"),
+        (snap) => {
+          const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          list.sort((a, b) => {
+            if (a.role === "admin" && b.role !== "admin") return -1;
+            if (b.role === "admin" && a.role !== "admin") return 1;
+            return (a.displayName || "").localeCompare(b.displayName || "");
+          });
+          state.members = list;
+          if (state.team && state.user && !list.some((m) => m.uid === state.user.uid)) {
+            ensureSelfMemberDoc(state.team).catch(() => {});
+          }
+          render();
+        },
+        () => {}
+      );
+    }
+
+    function subscribeMyTeams(uid) {
+      if (unsubMyTeams) { unsubMyTeams(); unsubMyTeams = null; }
+      const q = query(collection(db, "teams"), where("memberUids", "array-contains", uid));
+      unsubMyTeams = onSnapshot(q, (snap) => {
+        state.myTeams = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (!state.activeTeamId && state.myTeams.length > 0 && !state.showOnboardingModal) {
+          const preferred = state.myTeams.find((t) => t.id === state.profile?.activeTeamId) || state.myTeams[0];
+          switchActiveTeam(preferred.id);
+        } else {
+          render();
+        }
+      });
+    }
+
+    async function switchActiveTeam(teamId) {
+      if (!state.user) return;
+      state.activeTeamId = teamId;
+      subscribeToTeam(teamId);
+      await updateDoc(doc(db, "users", state.user.uid), {
+        activeTeamId: teamId,
+        updatedAt: serverTimestamp()
+      }).catch(() => {});
+    }
+
+    // =========================================================
+    // TEAM ACTIONS
+    // =========================================================
+    async function createTeam(name, semester) {
+      if (!state.user) return;
+      const cleanName = name.trim();
+      const cleanSem = semester.trim();
+      if (!cleanName) {
+        toast("Enter a team name first.", "error");
+        return;
+      }
+
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const code = generateTeamCode();
+        const teamRef = doc(db, "teams", code);
+        try {
+          await setDoc(teamRef, {
+            code,
+            name: cleanName,
+            semester: cleanSem,
+            adminUid: state.user.uid,
+            adminEmail: state.user.email || "",
+            memberUids: [state.user.uid],
+            subjects: DEFAULT_SUBJECTS,
+            createdAt: serverTimestamp()
+          });
+
+          await setDoc(doc(db, "teams", code, "members", state.user.uid), {
+            uid: state.user.uid,
+            displayName: state.profile?.displayName || state.user.displayName || state.user.email?.split("@")[0] || "Admin",
+            email: state.user.email || "",
+            photoURL: state.user.photoURL || null,
+            role: "admin",
+            joinedAt: serverTimestamp()
+          });
+
+          state.showOnboardingModal = false;
+          await switchActiveTeam(code);
+          state.activeTab = "team";
+          toast(`Team created! Invite code: ${code}`, "success");
+          render();
+          return;
+        } catch (err) {
+          if (err?.code === "permission-denied" && attempt < 2) {
+            continue;
+          }
+          toast(err?.message || "Could not create team. Check Firestore rules.", "error");
+          return;
+        }
+      }
+    }
+
+    async function joinTeam(rawCode) {
+      if (!state.user) return;
+      const code = sanitizeCode(rawCode);
+      if (code.length !== 6) {
+        toast("Enter a valid 6-character team code (no O, 0, I, 1).", "error");
+        return;
+      }
+
+      const teamRef = doc(db, "teams", code);
+      try {
+        // Step 1: If already a member, getDoc succeeds directly
+        const existingSnap = await getDoc(teamRef);
+        if (existingSnap.exists()) {
+          state.showOnboardingModal = false;
+          await switchActiveTeam(code);
+          state.activeTab = "team";
+          toast(`Switched to ${existingSnap.data().name}`, "success");
+          render();
+          return;
+        }
+      } catch (err) {
+        // Expected permission-denied if not a member yet or doc doesn't exist
+      }
+
+      try {
+        // Step 2: Atomic self-join via Firestore rule (fails with not-found if invalid code)
+        await updateDoc(teamRef, {
+          memberUids: arrayUnion(state.user.uid)
+        });
+
+        await setDoc(doc(db, "teams", code, "members", state.user.uid), {
+          uid: state.user.uid,
+          displayName: state.profile?.displayName || state.user.displayName || state.user.email?.split("@")[0] || "Student",
+          email: state.user.email || "",
+          photoURL: state.user.photoURL || null,
+          role: "member",
+          joinedAt: serverTimestamp()
+        });
+
+        state.showOnboardingModal = false;
+        await switchActiveTeam(code);
+        state.activeTab = "team";
+        toast(`Joined team ${code}!`, "success");
+        render();
+      } catch (err) {
+        if (err?.code === "not-found") {
+          toast(`No team found with code "${code}".`, "error");
+        } else {
+          toast(err?.message || "Could not join team.", "error");
+        }
+      }
+    }
+
+    async function leaveCurrentTeam() {
+      if (!state.user || !state.team) return;
+      if (isCurrentUserTeamAdmin()) {
+        toast("Team admins must delete the team instead of leaving.", "error");
+        return;
+      }
+      const ok = await showConfirm({
+        title: `Leave "${state.team.name}"?`,
+        message: "You will lose access to shared timetable, assignments, and PDFs until invited again.",
+        confirmLabel: "Leave Team",
+        danger: true
+      });
+      if (!ok) return;
+
+      const teamCode = state.team.code;
+      const uid = state.user.uid;
+      try {
+        cleanupTeamListeners();
+        await deleteDoc(doc(db, "teams", teamCode, "members", uid));
+        await updateDoc(doc(db, "teams", teamCode), {
+          memberUids: arrayRemove(uid)
+        });
+        await updateDoc(doc(db, "users", uid), { activeTeamId: null });
+        state.team = null;
+        state.activeTeamId = null;
+        state.members = [];
+        toast("Left the team.", "success");
+        render();
+      } catch (err) {
+        toast(err?.message || "Failed to leave team.", "error");
+        subscribeToTeam(teamCode);
+      }
+    }
+
+    async function removeMember(memberUid, memberName) {
+      if (!isCurrentUserTeamAdmin() || !state.team) return;
+      if (memberUid === state.user.uid) return;
+      const ok = await showConfirm({
+        title: `Remove ${memberName}?`,
+        message: "They will immediately lose access to this team's private workspace.",
+        confirmLabel: "Remove",
+        danger: true
+      });
+      if (!ok) return;
+
+      try {
+        await deleteDoc(doc(db, "teams", state.team.code, "members", memberUid));
+        await updateDoc(doc(db, "teams", state.team.code), {
+          memberUids: arrayRemove(memberUid)
+        });
+        toast(`${memberName} removed from team.`, "success");
+      } catch (err) {
+        toast(err?.message || "Could not remove member.", "error");
+      }
+    }
+
+    async function editTeamModal() {
+      if (!isCurrentUserTeamAdmin() || !state.team) return;
+      openModal(`
+        <form id="edit-team-form" class="stack">
+          <h3 class="h2">Edit Team Details</h3>
+          <div class="field">
+            <label for="edit-team-name">Team Name</label>
+            <input id="edit-team-name" class="input" required maxlength="60" value="${esc(state.team.name)}" />
+          </div>
+          <div class="field">
+            <label for="edit-team-sem">Semester / Branch (optional)</label>
+            <input id="edit-team-sem" class="input" maxlength="40" placeholder="e.g., CSE Sem 2" value="${esc(state.team.semester || "")}" />
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <button type="button" class="btn btn-secondary btn-block" data-action="close-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+          </div>
+        </form>
+      `);
+      document.getElementById("edit-team-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const newName = document.getElementById("edit-team-name").value.trim();
+        const newSem = document.getElementById("edit-team-sem").value.trim();
+        if (!newName) return;
+        try {
+          await updateDoc(doc(db, "teams", state.team.code), {
+            name: newName,
+            semester: newSem
+          });
+          closeModal();
+          toast("Team details updated!", "success");
+        } catch (err) {
+          toast(err?.message || "Update failed.", "error");
+        }
+      };
+    }
+
+    async function deleteCurrentTeam() {
+      if (!isCurrentUserTeamAdmin() || !state.team) return;
+      const code = state.team.code;
+      const ok = await showConfirm({
+        title: `Delete "${state.team.name}"?`,
+        message: "This permanently removes the team and disconnects all members.",
+        confirmLabel: "Delete Team",
+        danger: true,
+        requireText: code
+      });
+      if (!ok) return;
+
+      try {
+        cleanupTeamListeners();
+        const memberDocs = await getDocs(collection(db, "teams", code, "members"));
+        await Promise.all(memberDocs.docs.map((d) => deleteDoc(d.ref)));
+        await deleteDoc(doc(db, "teams", code));
+        await updateDoc(doc(db, "users", state.user.uid), { activeTeamId: null });
+        state.team = null;
+        state.activeTeamId = null;
+        state.members = [];
+        toast("Team deleted.", "success");
+        render();
+      } catch (err) {
+        toast(err?.message || "Could not delete team.", "error");
+      }
+    }
+
+    async function updateProfileName(newName) {
+      if (!state.user) return;
+      const clean = newName.trim();
+      if (!clean) {
+        toast("Display name cannot be empty.", "error");
+        return;
+      }
+      try {
+        await updateProfile(state.user, { displayName: clean });
+        await updateDoc(doc(db, "users", state.user.uid), {
+          displayName: clean,
+          updatedAt: serverTimestamp()
+        });
+        if (state.profile) state.profile.displayName = clean;
+        if (state.team) {
+          await updateDoc(doc(db, "teams", state.team.code, "members", state.user.uid), {
+            displayName: clean
+          }).catch(() => {});
+        }
+        toast("Display name updated!", "success");
+        render();
+      } catch (err) {
+        toast(err?.message || "Failed to update name.", "error");
+      }
+    }
+
+    // =========================================================
+    // AUTH ACTIONS
+    // =========================================================
+    async function handleGoogleLogin() {
+      if (!auth || state.authBusy) return;
+      state.authError = "";
+      state.authBusy = true;
+      render();
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err?.code === "auth/popup-blocked") {
+          try {
+            await signInWithRedirect(auth, provider);
+            return;
+          } catch (rErr) {
+            state.authError = friendlyAuthError(rErr);
+          }
+        } else {
+          state.authError = friendlyAuthError(err);
+        }
+      } finally {
+        state.authBusy = false;
+        render();
+      }
+    }
+
+    async function handleEmailAuth(e) {
+      e.preventDefault();
+      if (!auth || state.authBusy) return;
+      const email = document.getElementById("auth-email")?.value.trim() || "";
+      const password = document.getElementById("auth-password")?.value || "";
+      const name = document.getElementById("auth-name")?.value.trim() || "";
+
+      state.authError = "";
+      state.authBusy = true;
+      render();
+
+      try {
+        if (state.authMode === "signup") {
+          if (!name) {
+            throw new Error("Please enter your full name.");
+          }
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          await updateProfile(cred.user, { displayName: name });
+          await ensureUserDoc(cred.user);
+          toast("Account created! Welcome to EngiTrack.", "success");
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        state.authError = friendlyAuthError(err);
+      } finally {
+        state.authBusy = false;
+        render();
+      }
+    }
+
+    async function handleForgotPassword() {
+      const emailVal = document.getElementById("auth-email")?.value.trim() || state.user?.email || "";
+      if (!emailVal) {
+        toast("Enter your email address in the Email box first.", "error");
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, emailVal);
+        toast(`Password reset link sent to ${emailVal}`, "success");
+      } catch (err) {
+        toast(friendlyAuthError(err), "error");
+      }
+    }
+
+    async function handleSignOut() {
+      const ok = await showConfirm({
+        title: "Sign out of EngiTrack?",
+        message: "Your synced data stays safe in your team workspace.",
+        confirmLabel: "Sign Out",
+        danger: true
+      });
+      if (!ok) return;
+      cleanupAllListeners();
+      await signOut(auth);
+      toast("Signed out.", "info");
+    }
+
+    // =========================================================
+    // RENDERING VIEWS
+    // =========================================================
+    function renderTopBar(subtitleText, rightExtra = "") {
+      const isDark = getResolvedTheme() === "dark";
+      const offlineBadge = !state.online
+        ? `<span class="pill warning">${ICONS.wifiOff} Offline</span>`
+        : "";
+      return `
+        <header class="topbar">
+          <div class="topbar-inner">
+            <div class="brand">
+              <div class="brand-logo" aria-hidden="true">${ICONS.cap}</div>
+              <div class="brand-text">
+                <div class="brand-title">${state.team ? esc(state.team.name) : "EngiTrack"}</div>
+                <div class="brand-sub">${esc(subtitleText)}</div>
+              </div>
+            </div>
+            <div class="topbar-actions">
+              ${offlineBadge}
+              ${rightExtra}
+              <button type="button" class="btn-icon" data-action="toggle-theme" aria-label="Toggle dark or light theme" title="Toggle theme">
+                ${isDark ? ICONS.sun : ICONS.moon}
+              </button>
+            </div>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderConfigMissing() {
+      return `
+        ${renderTopBar("Setup required")}
+        <main class="main-content no-nav">
+          <div class="card stack">
+            <span class="pill warning">Setup Needed</span>
+            <h1 class="h1">Paste your Firebase Config</h1>
+            <p class="muted" style="font-size:14px;">
+              Open <span class="mono">index.html</span> and replace the placeholders inside <span class="mono">APP_CONFIG</span> with your Firebase project values, <span class="mono">adminEmail</span>, and <span class="mono">uploadScriptUrl</span>.
+            </p>
+            <div class="alert-box">
+              Current projectId: <span class="mono">${esc(APP_CONFIG.firebaseConfig.projectId)}</span>
+            </div>
+          </div>
+        </main>
+      `;
+    }
+
+    function renderAuthView() {
+      const isSignup = state.authMode === "signup";
+      return `
+        ${renderTopBar("Engineering Study & Team Hub")}
+        <main class="main-content no-nav" style="max-width:480px;">
+          <div class="card hero-card" style="margin-bottom:16px;">
+            <span class="pill hero">PWA · Stage 1</span>
+            <h1 class="h1" style="margin-top:10px;color:#fff;">Study smarter with your squad</h1>
+            <p class="muted-on-hero" style="margin:6px 0 0;">
+              Shared engineering timetable, private attendance tracker, subject progress, assignments &amp; PDF hub.
+            </p>
+          </div>
+
+          <div class="card stack">
+            <div class="segmented">
+              <button type="button" class="seg-btn ${!isSignup ? "active" : ""}" data-action="auth-mode" data-mode="signin">Sign In</button>
+              <button type="button" class="seg-btn ${isSignup ? "active" : ""}" data-action="auth-mode" data-mode="signup">Create Account</button>
+            </div>
+
+            <button type="button" class="btn btn-secondary btn-block" data-action="google-login" ${state.authBusy ? "disabled" : ""}>
+              ${ICONS.google}
+              <span>${state.authBusy ? "Please wait..." : "Continue with Google"}</span>
+            </button>
+
+            <div class="divider">or continue with email</div>
+
+            ${state.authError ? `<div class="alert-box danger">${esc(state.authError)}</div>` : ""}
+
+            <form id="email-auth-form" class="stack">
+              ${isSignup ? `
+                <div class="field">
+                  <label for="auth-name">Full Name</label>
+                  <input id="auth-name" class="input" type="text" autocomplete="name" placeholder="e.g., Aarav Sharma" required />
+                </div>
+              ` : ""}
+              <div class="field">
+                <label for="auth-email">Email</label>
+                <input id="auth-email" class="input" type="email" autocomplete="email" placeholder="you@college.edu" required />
+              </div>
+              <div class="field">
+                <label for="auth-password">Password</label>
+                <input id="auth-password" class="input" type="password" autocomplete="${isSignup ? "new-password" : "current-password"}" minlength="6" placeholder="At least 6 characters" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-block" ${state.authBusy ? "disabled" : ""}>
+                ${state.authBusy ? "Working..." : (isSignup ? "Create Account" : "Sign In")}
+              </button>
+            </form>
+
+            ${!isSignup ? `
+              <button type="button" class="btn btn-soft btn-block" data-action="forgot-password">
+                Forgot password?
+              </button>
+            ` : ""}
+          </div>
+        </main>
+      `;
+    }
+
+    function renderTeamOnboarding(isModalOverlay = false) {
+      const userName = state.profile?.displayName || state.user?.displayName || "Student";
+      const headerRight = isModalOverlay
+        ? `<button type="button" class="btn btn-secondary" data-action="cancel-onboarding">Back</button>`
+        : `<button type="button" class="btn btn-secondary" data-action="signout">${ICONS.logout} Sign Out</button>`;
+
+      return `
+        ${renderTopBar(`Signed in as ${userName}`, headerRight)}
+        <main class="main-content no-nav">
+          <div class="card hero-card" style="margin-bottom:14px;">
+            <span class="pill hero">${isModalOverlay ? "Add Workspace" : "Welcome"}</span>
+            <h1 class="h1" style="margin-top:8px;color:#fff;">
+              ${isModalOverlay ? "Create or join another team" : `Hey ${esc(userName.split(" ")[0])}, set up your team`}
+            </h1>
+            <p class="muted-on-hero" style="margin:6px 0 0;">
+              Everything stays private inside your team. One member creates the team and shares the 6-character code.
+            </p>
+          </div>
+
+          <div class="grid-2">
+            <div class="card stack">
+              <div class="row-between">
+                <h2 class="h2">Create a Team</h2>
+                <span class="pill">You become Admin</span>
+              </div>
+              <p class="muted" style="margin:0;">Start a fresh study group for your class or batch.</p>
+              <form id="create-team-form" class="stack">
+                <div class="field">
+                  <label for="team-name-input">Team Name</label>
+                  <input id="team-name-input" class="input" maxlength="60" placeholder="e.g., CSE Sem 2 Squad" required />
+                </div>
+                <div class="field">
+                  <label for="team-sem-input">Semester / Branch (optional)</label>
+                  <input id="team-sem-input" class="input" maxlength="40" placeholder="e.g., 2nd Sem · Div A" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">${ICONS.plus} Create Team</button>
+              </form>
+            </div>
+
+            <div class="card stack">
+              <div class="row-between">
+                <h2 class="h2">Join with Code</h2>
+                <span class="pill neutral">6 characters</span>
+              </div>
+              <p class="muted" style="margin:0;">Ask your team admin for the invite code (letters &amp; numbers, excluding O, 0, I, 1).</p>
+              <form id="join-team-form" class="stack">
+                <div class="field">
+                  <label for="join-code-input">Team Invite Code</label>
+                  <input id="join-code-input" class="input code-input" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M9P2" required />
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Join Team</button>
+              </form>
+            </div>
+          </div>
+
+          ${state.myTeams.length > 0 ? `
+            <div class="card stack" style="margin-top:14px;">
+              <h3 class="h3">Your Existing Teams</h3>
+              ${state.myTeams.map((t) => `
+                <div class="list-item">
+                  <div class="item-meta">
+                    <div class="item-title">${esc(t.name)}</div>
+                    <div class="item-sub">Code: <span class="mono">${esc(t.code)}</span> ${t.semester ? `· ${esc(t.semester)}` : ""}</div>
+                  </div>
+                  <button type="button" class="btn btn-soft" data-action="switch-team" data-team-id="${esc(t.id)}">Open</button>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+        </main>
+      `;
+    }
+
+    function renderHomeTab() {
+      const displayName = state.profile?.displayName || state.user?.displayName || "Engineer";
+      const firstName = displayName.split(/\s+/)[0];
+      const isAdmin = isCurrentUserTeamAdmin();
+      const todayLabel = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+
+      return `
+        <div class="stack">
+          <div class="card hero-card">
+            <div class="row-between wrap">
+              <span class="pill hero">${esc(todayLabel)}</span>
+              <span class="pill hero">${isAdmin ? "Team Admin" : "Team Member"}</span>
+            </div>
+            <h1 class="h1" style="margin-top:10px;color:#fff;">${greetingText()}, ${esc(firstName)}</h1>
+            <p class="muted-on-hero" style="margin:6px 0 0;">
+              Active team: <strong>${esc(state.team.name)}</strong> · ${state.members.length || 1} member${state.members.length === 1 ? "" : "s"}
+            </p>
+            <div class="code-banner">
+              <div>
+                <div class="muted-on-hero" style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;">Team Invite Code</div>
+                <div class="code-display">${esc(state.team.code)}</div>
+              </div>
+              <div class="row">
+                <button type="button" class="btn" style="background:rgba(255,255,255,0.2);color:#fff;" data-action="copy-code">${ICONS.copy} Copy</button>
+                <button type="button" class="btn" style="background:#fff;color:var(--primary);" data-action="share-team">${ICONS.share} Share</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card stack">
+              <div class="row-between">
+                <h2 class="h2">Today's Classes</h2>
+                <span class="pill neutral">Stage 2</span>
+              </div>
+              <div class="empty-state" style="padding:18px 8px;">
+                <div class="empty-icon">${ICONS.calendar}</div>
+                <div class="h3">Timetable &amp; Attendance</div>
+                <div class="muted">Today's schedule, Present/Absent/Bunked/Cancelled tracking &amp; 75% safe-miss math unlock in Stage 2.</div>
+              </div>
+            </div>
+
+            <div class="card stack">
+              <div class="row-between">
+                <h2 class="h2">Exam Countdown</h2>
+                <span class="pill neutral">Stage 2</span>
+              </div>
+              <div class="empty-state" style="padding:18px 8px;">
+                <div class="empty-icon">${ICONS.checkSquare}</div>
+                <div class="h3">No Exam Dates Added</div>
+                <div class="muted">Yearly calendar holidays, working Saturdays, and live exam countdown arrive in Stage 2.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card row-between wrap">
+            <div>
+              <h3 class="h3">Default Engineering Subjects Ready</h3>
+              <p class="muted" style="margin:4px 0 0;">
+                ${(state.team.subjects || DEFAULT_SUBJECTS).map((s) => esc(s.code)).join(" · ")} (Modules 1–5)
+              </p>
+            </div>
+            <button type="button" class="btn btn-soft" data-action="goto-tab" data-tab="team">${ICONS.users} View Team</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTeamTab() {
+      const isAdmin = isCurrentUserTeamAdmin();
+      const t = state.team;
+
+      return `
+        <div class="stack">
+          <div class="card hero-card">
+            <div class="row-between wrap">
+              <span class="pill hero">${isAdmin ? "You are Admin" : "Member"}</span>
+              ${t.semester ? `<span class="pill hero">${esc(t.semester)}</span>` : ""}
+            </div>
+            <h1 class="h1" style="margin-top:10px;color:#fff;">${esc(t.name)}</h1>
+            <div class="code-banner">
+              <div>
+                <div class="muted-on-hero" style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;">6-Char Invite Code</div>
+                <div class="code-display">${esc(t.code)}</div>
+              </div>
+              <div class="row">
+                <button type="button" class="btn" style="background:rgba(255,255,255,0.2);color:#fff;" data-action="copy-code">${ICONS.copy} Copy</button>
+                <button type="button" class="btn" style="background:#fff;color:var(--primary);" data-action="share-team">${ICONS.share} Share</button>
+              </div>
+            </div>
+            ${isAdmin ? `
+              <div style="margin-top:12px;">
+                <button type="button" class="btn" style="background:rgba(255,255,255,0.16);color:#fff;" data-action="edit-team">
+                  ${ICONS.edit} Edit Team Name / Semester
+                </button>
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <h2 class="h2">Members (${state.members.length})</h2>
+              <span class="pill neutral">Private Workspace</span>
+            </div>
+            ${state.members.length === 0 ? `
+              <div class="skeleton" style="height:48px;"></div>
+            ` : state.members.map((m) => {
+              const isMe = m.uid === state.user.uid;
+              const isMemberAdmin = m.uid === t.adminUid || m.role === "admin";
+              return `
+                <div class="list-item">
+                  <div class="row" style="min-width:0;flex:1;">
+                    <div class="avatar">
+                      ${m.photoURL ? `<img src="${esc(m.photoURL)}" alt="" referrerpolicy="no-referrer" />` : esc(initials(m.displayName, m.email))}
+                    </div>
+                    <div class="item-meta">
+                      <div class="item-title">
+                        ${esc(m.displayName || "Student")}
+                        ${isMe ? `<span class="muted">(You)</span>` : ""}
+                      </div>
+                      <div class="item-sub">${esc(m.email || "")}</div>
+                    </div>
+                  </div>
+                  <div class="row" style="flex-shrink:0;">
+                    <span class="pill ${isMemberAdmin ? "" : "neutral"}">${isMemberAdmin ? "Admin" : "Member"}</span>
+                    ${isAdmin && !isMe ? `
+                      <button type="button" class="btn-icon" style="color:var(--danger);" data-action="remove-member" data-uid="${esc(m.uid)}" data-name="${esc(m.displayName || m.email || "Member")}" aria-label="Remove member" title="Remove member">
+                        ${ICONS.trash}
+                      </button>
+                    ` : ""}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="card stack">
+            <div class="row-between wrap">
+              <h2 class="h2">My Teams (${state.myTeams.length})</h2>
+              <button type="button" class="btn btn-soft" data-action="open-onboarding">${ICONS.plus} Create / Join</button>
+            </div>
+            ${state.myTeams.map((item) => {
+              const current = item.id === t.id;
+              return `
+                <div class="list-item">
+                  <div class="item-meta">
+                    <div class="item-title">${esc(item.name)}</div>
+                    <div class="item-sub">Code: <span class="mono">${esc(item.code)}</span> ${item.adminUid === state.user.uid ? "· Admin" : "· Member"}</div>
+                  </div>
+                  ${current
+                    ? `<span class="pill success">Active</span>`
+                    : `<button type="button" class="btn btn-secondary" data-action="switch-team" data-team-id="${esc(item.id)}">Switch</button>`
+                  }
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="card row-between wrap">
+            <div>
+              <h3 class="h3">${isAdmin ? "Danger Zone" : "Leave Team"}</h3>
+              <p class="muted" style="margin:3px 0 0;">
+                ${isAdmin ? "Deleting this team disconnects all members permanently." : "Leave this team if you switched batches or semesters."}
+              </p>
+            </div>
+            ${isAdmin
+              ? `<button type="button" class="btn btn-danger-soft" data-action="delete-team">${ICONS.trash} Delete Team</button>`
+              : `<button type="button" class="btn btn-danger-soft" data-action="leave-team">${ICONS.logout} Leave Team</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProfileTab() {
+      const displayName = state.profile?.displayName || state.user?.displayName || "";
+      const email = state.user?.email || "";
+      const ownerBadge = isAppOwnerEmail()
+        ? `<span class="pill">${ICONS.shield} App Owner</span>`
+        : "";
+      const hasPasswordProvider = state.user?.providerData?.some((p) => p.providerId === "password");
+
+      return `
+        <div class="stack">
+          <div class="card stack">
+            <div class="row" style="gap:14px;">
+              <div class="avatar" style="width:58px;height:58px;font-size:20px;border-radius:18px;">
+                ${state.user?.photoURL ? `<img src="${esc(state.user.photoURL)}" alt="" referrerpolicy="no-referrer" />` : esc(initials(displayName, email))}
+              </div>
+              <div class="item-meta">
+                <div class="row wrap" style="gap:8px;">
+                  <h2 class="h2">${esc(displayName || "Student")}</h2>
+                  ${ownerBadge}
+                </div>
+                <div class="muted" style="word-break:break-all;">${esc(email)}</div>
+              </div>
+            </div>
+
+            <form id="profile-name-form" class="row" style="align-items:flex-end;">
+              <div class="field" style="flex:1;">
+                <label for="profile-name-input">Display Name</label>
+                <input id="profile-name-input" class="input" maxlength="50" value="${esc(displayName)}" required />
+              </div>
+              <button type="submit" class="btn btn-primary">Save</button>
+            </form>
+          </div>
+
+          <div class="card stack">
+            <h2 class="h2">Appearance</h2>
+            <div class="segmented cols-3">
+              <button type="button" class="seg-btn ${state.themePref === "light" ? "active" : ""}" data-action="set-theme" data-theme="light">Light</button>
+              <button type="button" class="seg-btn ${state.themePref === "dark" ? "active" : ""}" data-action="set-theme" data-theme="dark">Dark</button>
+              <button type="button" class="seg-btn ${state.themePref === "system" ? "active" : ""}" data-action="set-theme" data-theme="system">Auto</button>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <h2 class="h2">Offline &amp; Sync Status</h2>
+              <span class="pill ${state.online ? "success" : "warning"}">
+                <span class="dot"></span>${state.online ? "Online" : "Offline"}
+              </span>
+            </div>
+            <div class="list-item">
+              <div class="item-meta">
+                <div class="item-title">Service Worker Cache</div>
+                <div class="item-sub">${esc(state.swStatus)}</div>
+              </div>
+              <button type="button" class="btn btn-secondary" data-action="reload-app">Refresh</button>
+            </div>
+            <div class="list-item">
+              <div class="item-meta">
+                <div class="item-title">Firestore Local Cache</div>
+                <div class="item-sub">Multi-tab offline persistence active</div>
+              </div>
+              <span class="pill success">Ready</span>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <h2 class="h2">Account</h2>
+            ${hasPasswordProvider ? `
+              <button type="button" class="btn btn-secondary btn-block" data-action="forgot-password">Send Password Reset Email</button>
+            ` : ""}
+            <button type="button" class="btn btn-danger-soft btn-block" data-action="signout">${ICONS.logout} Sign Out</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStagePlaceholder(title, stageNum, iconKey, summary) {
+      return `
+        <div class="card">
+          <div class="empty-state">
+            <div class="empty-icon">${ICONS[iconKey]}</div>
+            <span class="pill">Coming in Stage ${stageNum}</span>
+            <h2 class="h1">${esc(title)}</h2>
+            <p class="muted" style="max-width:420px;margin:0;font-size:14px;">${esc(summary)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWorkspace() {
+      const t = state.team;
+      let tabHtml = "";
+      if (state.activeTab === "home") tabHtml = renderHomeTab();
+      else if (state.activeTab === "timetable") {
+        tabHtml = renderStagePlaceholder(
+          "Timetable & Attendance",
+          2,
+          "calendar",
+          "Weekly schedule editor, yearly calendar (holidays, working Saturdays, exams), and your private Present / Absent / Bunked / Cancelled attendance tracker."
+        );
+      } else if (state.activeTab === "assignments") {
+        tabHtml = renderStagePlaceholder(
+          "Subject Progress & Assignments",
+          3,
+          "checkSquare",
+          "Modules 1–5 syllabus progress bars, team matrix & leaderboard, and assignments grouped by Overdue, Due Soon, Upcoming, and Completed."
+        );
+      } else if (state.activeTab === "team") tabHtml = renderTeamTab();
+      else if (state.activeTab === "pdfs") {
+        tabHtml = renderStagePlaceholder(
+          "PDF Hub",
+          4,
+          "fileText",
+          "Upload and organize Notes, Question Banks, Lab Manuals, and Past Papers via Google Drive Apps Script with instant preview and search."
+        );
+      } else if (state.activeTab === "profile") tabHtml = renderProfileTab();
+
+      const subText = `${t.code}${t.semester ? " · " + t.semester : ""} · ${state.members.length || 1} member${state.members.length === 1 ? "" : "s"}`;
+
+      return `
+        ${renderTopBar(subText)}
+        <main class="main-content">${tabHtml}</main>
+        <nav class="bottom-nav" aria-label="Primary Navigation">
+          <div class="bottom-nav-inner">
+            ${NAV_ITEMS.map((item) => `
+              <button type="button" class="nav-btn ${state.activeTab === item.id ? "active" : ""}" data-action="goto-tab" data-tab="${item.id}">
+                ${ICONS[item.icon]}
+                <span class="nav-label">${item.label}</span>
+              </button>
+            `).join("")}
+          </div>
+        </nav>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById("app");
+      if (!state.configReady) {
+        root.innerHTML = renderConfigMissing();
+        return;
+      }
+      if (state.booting) return;
+      if (!state.user) {
+        root.innerHTML = renderAuthView();
+        bindDynamicForms();
+        return;
+      }
+      if (!state.team || state.showOnboardingModal) {
+        root.innerHTML = renderTeamOnboarding(Boolean(state.team && state.showOnboardingModal));
+        bindDynamicForms();
+        return;
+      }
+      root.innerHTML = renderWorkspace();
+      bindDynamicForms();
+    }
+
+    function bindDynamicForms() {
+      const authForm = document.getElementById("email-auth-form");
+      if (authForm) authForm.onsubmit = handleEmailAuth;
+
+      const createForm = document.getElementById("create-team-form");
+      if (createForm) {
+        createForm.onsubmit = async (e) => {
+          e.preventDefault();
+          const name = document.getElementById("team-name-input").value;
+          const sem = document.getElementById("team-sem-input").value;
+          await createTeam(name, sem);
+        };
+      }
+
+      const joinForm = document.getElementById("join-team-form");
+      if (joinForm) {
+        const input = document.getElementById("join-code-input");
+        input.addEventListener("input", () => {
+          const cleaned = sanitizeCode(input.value);
+          if (input.value !== cleaned) input.value = cleaned;
+        });
+        joinForm.onsubmit = async (e) => {
+          e.preventDefault();
+          await joinTeam(input.value);
+        };
+      }
+
+      const nameForm = document.getElementById("profile-name-form");
+      if (nameForm) {
+        nameForm.onsubmit = async (e) => {
+          e.preventDefault();
+          await updateProfileName(document.getElementById("profile-name-input").value);
+        };
+      }
+    }
+
+    // =========================================================
+    // GLOBAL EVENT DELEGATION
+    // =========================================================
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+      const action = target.getAttribute("data-action");
+
+      if (action === "close-modal") { closeModal(); return; }
+      if (action === "close-modal-backdrop" && e.target === target) { closeModal(); return; }
+      if (action === "toggle-theme") {
+        const next = getResolvedTheme() === "dark" ? "light" : "dark";
+        applyTheme(next, true);
+        return;
+      }
+      if (action === "set-theme") {
+        applyTheme(target.getAttribute("data-theme"), true);
+        return;
+      }
+      if (action === "auth-mode") {
+        state.authMode = target.getAttribute("data-mode");
+        state.authError = "";
+        render();
+        return;
+      }
+      if (action === "google-login") { handleGoogleLogin(); return; }
+      if (action === "forgot-password") { handleForgotPassword(); return; }
+      if (action === "signout") { handleSignOut(); return; }
+      if (action === "goto-tab") {
+        state.activeTab = target.getAttribute("data-tab");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        render();
+        return;
+      }
+      if (action === "copy-code" && state.team) {
+        copyText(state.team.code, `Copied code ${state.team.code}`);
+        return;
+      }
+      if (action === "share-team" && state.team) {
+        shareTeamInvite(state.team);
+        return;
+      }
+      if (action === "switch-team") {
+        state.showOnboardingModal = false;
+        switchActiveTeam(target.getAttribute("data-team-id"));
+        state.activeTab = "home";
+        return;
+      }
+      if (action === "open-onboarding") {
+        state.showOnboardingModal = true;
+        render();
+        return;
+      }
+      if (action === "cancel-onboarding") {
+        state.showOnboardingModal = false;
+        render();
+        return;
+      }
+      if (action === "edit-team") { editTeamModal(); return; }
+      if (action === "leave-team") { leaveCurrentTeam(); return; }
+      if (action === "delete-team") { deleteCurrentTeam(); return; }
+      if (action === "remove-member") {
+        removeMember(target.getAttribute("data-uid"), target.getAttribute("data-name"));
+        return;
+      }
+      if (action === "reload-app") {
+        window.location.reload();
+      }
+    });
+
+    // =========================================================
+    // BOOTSTRAP: THEME, NETWORK, SERVICE WORKER, FIREBASE
+    // =========================================================
+    window.addEventListener("online", () => { state.online = true; render(); });
+    window.addEventListener("offline", () => { state.online = false; render(); });
+
+    if (window.matchMedia) {
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+        if (state.themePref === "system") {
+          applyTheme("system", false);
+        }
+      });
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("./sw.js")
+        .then((reg) => {
+          state.swStatus = reg.active ? "Active (offline ready)" : "Registered";
+          render();
+        })
+        .catch(() => {
+          state.swStatus = "Unavailable in private mode";
+          render();
+        });
+    } else {
+      state.swStatus = "Not supported in this browser";
+    }
+
+    async function bootstrap() {
+      if (!state.configReady) {
+        state.booting = false;
+        render();
+        return;
+      }
+
+      app = initializeApp(APP_CONFIG.firebaseConfig);
+      auth = getAuth(app);
+
+      try {
+        db = initializeFirestore(app, {
+          localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+        });
+      } catch (err) {
+        db = getFirestore(app);
+      }
+
+      try {
+        await getRedirectResult(auth);
+      } catch (err) {
+        state.authError = friendlyAuthError(err);
+      }
+
+      onAuthStateChanged(auth, async (user) => {
+        cleanupAllListeners();
+        state.user = user;
+        state.team = null;
+        state.activeTeamId = null;
+        state.members = [];
+        state.myTeams = [];
+        state.showOnboardingModal = false;
+
+        if (!user) {
+          state.profile = null;
+          state.booting = false;
+          render();
+          return;
+        }
+
+        try {
+          await ensureUserDoc(user);
+          subscribeMyTeams(user.uid);
+          if (state.profile?.activeTeamId) {
+            subscribeToTeam(state.profile.activeTeamId);
+          }
+        } catch (err) {
+          toast("Loaded offline profile.", "info");
+        } finally {
+          state.booting = false;
+          render();
+        }
+      });
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
