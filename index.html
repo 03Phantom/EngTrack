@@ -534,6 +534,9 @@
     // =========================================================
     // UTILITIES
     // =========================================================
+    // =========================================================
+    // UTILITIES
+    // =========================================================
     function esc(str) {
       if (str === null || str === undefined) return '';
       return String(str)
@@ -968,15 +971,20 @@
 
       unsubTeam = onSnapshot(doc(db, 'teams', teamId), async (snap) => {
         state.loadingTeam = false;
-        if (!snap.exists() || !state.user || !Array.isArray(snap.data().memberUids) || !snap.data().memberUids.includes(state.user.uid)) {
-          await handleLostTeamMembership();
+        if (!snap.exists()) {
+          if (!snap.metadata.fromCache) await handleLostTeamMembership(teamId);
           return;
         }
-        state.team = { id: snap.id, ...snap.data() };
+        const data = snap.data();
+        if (!state.user || !Array.isArray(data.memberUids) || !data.memberUids.includes(state.user.uid)) {
+          await handleLostTeamMembership(teamId);
+          return;
+        }
+        state.team = { id: snap.id, ...data };
         safeRenderFromSnapshot();
       }, async (err) => {
         state.loadingTeam = false;
-        if (err?.code === 'permission-denied') await handleLostTeamMembership();
+        if (err?.code === 'permission-denied') await handleLostTeamMembership(teamId);
         else safeRenderFromSnapshot();
       });
 
@@ -1058,8 +1066,17 @@
       }, () => {});
     }
 
-    async function handleLostTeamMembership() {
+    async function handleLostTeamMembership(expectedTeamId) {
+      if (state.teamActionBusy) return;
       const uid = state.user?.uid;
+      if (uid && expectedTeamId) {
+        try {
+          const check = await getDoc(doc(db, 'teams', expectedTeamId));
+          if (check.exists() && Array.isArray(check.data().memberUids) && check.data().memberUids.includes(uid)) {
+            return;
+          }
+        } catch (e) {}
+      }
       clearTeamListeners();
       if (uid) { try { await updateDoc(doc(db, 'users', uid), { teamId: null, updatedAt: serverTimestamp() }); } catch (e) {} }
       showToast('Team is no longer active or you were removed.', 'info');
@@ -1222,8 +1239,9 @@
           uid: user.uid, displayName: myName, email: user.email || '', photoURL: user.photoURL || '', role: 'admin', joinedAt: serverTimestamp()
         });
         batch.set(doc(db, 'teams', teamId, 'shared', 'subjects'), { items: DEFAULT_SUBJECTS, updatedAt: serverTimestamp() });
-        batch.set(doc(db, 'users', user.uid), { teamId, updatedAt: serverTimestamp() }, { merge: true });
         await batch.commit();
+
+        await setDoc(doc(db, 'users', user.uid), { teamId, updatedAt: serverTimestamp() }, { merge: true });
 
         state.pendingJoinCode = '';
         try { sessionStorage.removeItem('studygrid_join'); } catch (e) {}
@@ -1258,8 +1276,8 @@
           batch.set(doc(db, 'teams', teamId, 'members', user.uid), {
             uid: user.uid, displayName: myName, email: user.email || '', photoURL: user.photoURL || '', role: 'member', joinedAt: serverTimestamp()
           });
-          batch.set(doc(db, 'users', user.uid), { teamId, updatedAt: serverTimestamp() }, { merge: true });
           await batch.commit();
+          await setDoc(doc(db, 'users', user.uid), { teamId, updatedAt: serverTimestamp() }, { merge: true });
         } catch (joinErr) {
           const existing = await getDoc(doc(db, 'teams', teamId));
           if (existing.exists() && Array.isArray(existing.data().memberUids) && existing.data().memberUids.includes(user.uid)) {
@@ -1443,6 +1461,9 @@
         } catch (err) { showToast('Could not update name.', 'error'); }
       });
     }
+
+    // >>> END OF PART 2 — PASTE PART 3 DIRECTLY BELOW THIS LINE <<<
+    
 
     // >>> END OF PART 2 — PASTE PART 3 DIRECTLY BELOW THIS LINE <<<
     // =========================================================
