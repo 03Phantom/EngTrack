@@ -1,81 +1,58 @@
-const CACHE_NAME = "engitrack-static-s1-v1";
-const APP_SHELL = ["./", "./index.html", "./manifest.json"];
+const CACHE_NAME = 'studygrid-shell-v2';
+const APP_SHELL = ['./', './index.html', './manifest.json'];
+const FIREBASE_CDN_PREFIX = 'https://www.gstatic.com/firebasejs/';
 
-const BYPASS_HOSTS = [
-  "firestore.googleapis.com",
-  "identitytoolkit.googleapis.com",
-  "securetoken.googleapis.com",
-  "accounts.google.com",
-  "www.googleapis.com",
-  "script.google.com",
-  "script.googleusercontent.com"
-];
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+});
 
-self.addEventListener("install", (event) => {
+self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim())
   );
 });
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k.startsWith("engitrack-") && k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
-self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET") return;
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  const url = new URL(req.url);
-  if (url.protocol !== "http:" && url.protocol !== "https:") return;
-  if (BYPASS_HOSTS.some((host) => url.hostname.endsWith(host))) return;
+  const bypass = ['firestore.googleapis.com', 'identitytoolkit.googleapis.com', 'securetoken.googleapis.com', 'accounts.google.com', 'www.googleapis.com', 'script.google.com', 'script.googleusercontent.com'];
+  if (bypass.some((h) => url.hostname === h || url.hostname.endsWith('.' + h))) return;
 
-  // Network-First for HTML navigation so GitHub Pages updates apply immediately
-  if (req.mode === "navigate" || (url.origin === self.location.origin && url.pathname.endsWith(".html"))) {
+  if (request.url.startsWith(FIREBASE_CDN_PREFIX)) {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          return res;
-        })
-        .catch(() => caches.match(req).then((r) => r || caches.match("./index.html")))
+      caches.match(request).then((cached) => cached || fetch(request).then((res) => {
+        if (res && res.ok) caches.open(CACHE_NAME).then((c) => c.put(request, res.clone()));
+        return res;
+      }))
     );
     return;
   }
 
-  // Cache-First for pinned Firebase CDN modules
-  if (url.hostname === "www.gstatic.com") {
+  if (request.mode === 'navigate' && url.origin === self.location.origin) {
     event.respondWith(
-      caches.match(req).then((cached) => {
-        if (cached) return cached;
-        return fetch(req).then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        });
-      })
+      fetch(request).then((res) => {
+        if (res && res.ok) caches.open(CACHE_NAME).then((c) => c.put('./index.html', res.clone()));
+        return res;
+      }).catch(() => caches.match('./index.html', { ignoreSearch: true }))
     );
     return;
   }
 
-  // Stale-While-Revalidate for same-origin static files
   if (url.origin === self.location.origin) {
     event.respondWith(
-      caches.match(req).then((cached) => {
-        const fetched = fetch(req).then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
+      caches.match(request, { ignoreSearch: true }).then((cached) => {
+        const net = fetch(request).then((res) => {
+          if (res && res.ok) caches.open(CACHE_NAME).then((c) => c.put(request, res.clone()));
           return res;
         }).catch(() => cached);
-        return cached || fetched;
+        return cached || net;
       })
     );
   }
